@@ -70,3 +70,35 @@ const categories = await Category.findAll({
 [시퀄라이징 서브 쿼리 참고자료](https://sequelize.org/docs/v6/other-topics/sub-queries/).
 
 # 2.1 절대경로 설정
+틈틈히 백엔드 코드를 먼저 짜고 있었다. 그런데, **상대경로** 때문에 코드가 많이 더러워보였다.
+
+```typescript
+import { Media, MediaModel } from "../models/media"; // (1)
+import { Media, MediaModel } from "@models/media"; // (2)
+```
+물론, 훌륭한 Vscode가 경로를 알아서 잡아주기 때문에 크게 문제될 것은 없지만, 묘하게 점 두개와 슬래시의 조합이 신경쓰이는 것은 어쩔 수 없나보다.
+절대 경로를 설정하는 것은 생각보다 어렵지 않았다. tsconfig.json의 path 속성에 다음과 같이 기입해주면 된다.
+
+```json
+{
+   "paths": {
+      "@classes/*": ["src/classes/*"],
+      "@config/*": ["src/config/*"],
+      "@middlewares/*": ["src/middlewares/*"],
+      "@models/*": ["src/models/*"],
+      "@routers/*": ["src/routers/*"],
+      "@services/*": ["src/services/*"]
+   }
+}
+```
+
+그리고 **ts-node**를 사용하기 때문에 **tsconfig-paths**라는 녀석은 **devDependency**로 설치해야한다.
+설치 후, 명령어를 다음과 같이 바꾸기만 하면 된다.
+```json
+{
+  "scripts": {
+    "dev": "tsc-watch --onSuccess \"ts-node -r tsconfig-paths/register src/init.ts\""
+  }
+}
+```
+
