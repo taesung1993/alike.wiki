@@ -68,3 +68,5 @@ const categories = await Category.findAll({
 
 지금은 무엇인지 정확히 모르는 것들이 많지만, 개인적인 경험으로는 쓰면서 느끼고 다시 찾으면서 깨달은 것들이 많기 때문에, 그런 시행착오를 겪다보면 내 지식으로 환원되지 않을까라는 생각을 해본다. 다음 개발일지에는 더 발전된 내용이 적어지기를 소망한다.
 [시퀄라이징 서브 쿼리 참고자료](https://sequelize.org/docs/v6/other-topics/sub-queries/).
+
+# 2.1 절대경로 설정
