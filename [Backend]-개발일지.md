@@ -1,4 +1,4 @@
-# 1.1 One-To-Many associations
+# 1. One-To-Many associations
 취미 공유 사이드 프로젝트인 **alike**의 기획을 간략하게 하고나서, 백엔드부터 손을 봐야겠다는 생각을 했다. 과거에, 처음으로 취업 준비를 했던 시절 NOSQL인 **Mongo DB**를 써봤기에, 이번에는 SQL 데이터베이스인 **PostgreSQL**를 써보고 싶었다.
 
 쉽지 않았다. [Sequelize](https://sequelize.org/docs/v6/getting-started/)라는 라이브러리를 express, typescript와 함께 사용을 했다. 자연스레 **mongoose**와 비교가 되더라... 그리고 써본지 얼마 안된 감성평을 말하자면, 명령어를 안써도 된다는 점에서 **mongoose**의 사용성이 더 편하다는 느낌을 받았다
@@ -28,7 +28,7 @@ Class.belongsTo(Category, {
 
 솔직히 지금도 왜 잘 되는지는 모르겠지만, **[2]** 코드를 지워주니 알아서 외래키가 알아서 잘 적용이 되었고, **Postman**로  **Class** 데이터가 잘만들어졌다. 알아서 카테고리 아이디로 유효성 검사를 해주니 의도대로 잘 된다는 느낌을 받았다.
 
-# 1.2 Sequelize.literal
+# 2. Sequelize.literal
 어째 관계까지는 만들었다. 하지만, 클래스 상위 데이터인 **카테고리**를 서버에서 가져왔을 때, **classCount**라는 녀석을 보여주고 싶었다. 이녀석으로 말하자면, **Category**를 필두로한 **Class**의 개수를 뜻한다. 
 
 <p align="center">
@@ -69,7 +69,7 @@ const categories = await Category.findAll({
 지금은 무엇인지 정확히 모르는 것들이 많지만, 개인적인 경험으로는 쓰면서 느끼고 다시 찾으면서 깨달은 것들이 많기 때문에, 그런 시행착오를 겪다보면 내 지식으로 환원되지 않을까라는 생각을 해본다. 다음 개발일지에는 더 발전된 내용이 적어지기를 소망한다.
 [시퀄라이징 서브 쿼리 참고자료](https://sequelize.org/docs/v6/other-topics/sub-queries/).
 
-# 2.1 절대경로 설정
+# 3. 절대경로 설정
 틈틈히 백엔드 코드를 먼저 짜고 있었다. 그런데, **상대경로** 때문에 코드가 많이 더러워보였다.
 
 ```typescript
