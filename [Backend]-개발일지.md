@@ -109,3 +109,60 @@ api를 **private**하게 만들어야할 때가 왔다. 프론트엔드 개발�
 2. headers.x-api-key: Backend에서 설정한 x-api-key를 추가했다.
 
 2번 방법까지는 이용할 필요성을 느끼지 못하여, 1번 방법만을 사용한 **미들웨어**를 만들어보고 적용하려 한다. 
+
+**프로세스**는 다음과 같다.
+
+1. 클라이언트가 로그인 및 회원가입 호출을 통해 받은 jwt 토큰을 헤더에 담아 요청한다.
+2. 미들웨어에서 jwt 토큰의 유효성과 유저 id의 유효성을 검사한다.
+
+미들웨어는 다음과 같이 사용할 수 있다.
+```typescript
+router.use(authMiddleware); // (1)
+router.delete("/:id", authMiddleware, () => {}) // (2)
+```
+
+미들웨어 코드는 다음과 같다.
+```typescript
+import CustomError from "@classes/custom-error.class";
+import { User } from "@models/user";
+import jwtService from "@services/jwt.service";
+import { NextFunction, Request, Response } from "express";
+import { JsonWebTokenError } from "jsonwebtoken";
+import { BaseError } from "sequelize";
+
+export const authMiddleware = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const userIdFromToken = jwtService.getUserIdFromRequest(req); // (1)
+    const account = await User.findByPk(userIdFromToken); // (2)
+    const { password: _, ...user } = account!.dataValues;
+
+    res.locals.user = user; // (3)
+
+    next();
+  } catch (error) {
+    if (error instanceof CustomError) {
+      return res.status(error.status).json({ error: error.message });
+    }
+
+    if (error instanceof JsonWebTokenError) {
+      return res.status(401).json({ error: error.message });
+    }
+
+    if (error instanceof BaseError) {
+      return res.status(401).json({ error: error.message });
+    }
+
+    res.status(401).json({ error: "유효한 자격 증명이 없습니다." });
+  }
+};
+```
+
+1. jwtService를 따로 만들어 토큰에서 userId를 추출한다.
+2. 추출한 userId로 유저 정보를 찾는다.
+3. 필요한 곳에서 사용할 수 있게 유저 정보를 res.locals에 담는다. 
+
+개인적으로 3의 과정에서 유저 정보가 직접적으로 노출되지 않을까 염려되어 검색을 해보았다. 그런데 [스택오버플로우](https://stackoverflow.com/questions/62435943/does-user-website-has-access-to-express-res-locals-variables)에서 서버가 res.render함수를 사용하는 것과 같이 views에 데이터를 직접 제공하지 않는 이상 클라이언트에서 [res.locals](https://expressjs.com/ru/api.html#res.locals)에 접근할 수 없다는 의견이 나왔다. 이를 참고하여, 비밀번호를 제외한 모든 정보를 res.locals에 담아 유저 정보를 넘기는 것으로 미들웨어 작업을 마무리하였다.
