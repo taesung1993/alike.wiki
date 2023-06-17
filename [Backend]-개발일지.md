@@ -102,3 +102,10 @@ import { Media, MediaModel } from "@models/media"; // (2)
 }
 ```
 
+# 4. Auth Middleware
+api를 **private**하게 만들어야할 때가 왔다. 프론트엔드 개발자로 재직하면서, **private한 api**를 사용하기 위해서는 헤더에 다음과 같은 정보를 넣었다.  
+
+1. headers.authorization: Bearer 토큰 정보를 추가했다.
+2. headers.x-api-key: Backend에서 설정한 x-api-key를 추가했다.
+
+2번 방법까지는 이용할 필요성을 느끼지 못하여, 1번 방법만을 사용한 **미들웨어**를 만들어보고 적용하려 한다. 
