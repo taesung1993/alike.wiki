@@ -166,3 +166,41 @@ export const authMiddleware = async (
 3. 필요한 곳에서 사용할 수 있게 유저 정보를 res.locals에 담는다. 
 
 개인적으로 3의 과정에서 유저 정보가 직접적으로 노출되지 않을까 염려되어 검색을 해보았다. 그런데 [스택오버플로우](https://stackoverflow.com/questions/62435943/does-user-website-has-access-to-express-res-locals-variables)에서 서버가 res.render함수를 사용하는 것과 같이 views에 데이터를 직접 제공하지 않는 이상 클라이언트에서 [res.locals](https://expressjs.com/ru/api.html#res.locals)에 접근할 수 없다는 의견이 나왔다. 이를 참고하여, 비밀번호를 제외한 모든 정보를 res.locals에 담아 유저 정보를 넘기는 것으로 미들웨어 작업을 마무리하였다.
+
+# 5. MVC 패턴
+**MVC** (모델-뷰-컨트롤러)는 디자인 패턴으로 사용자 인터페이스, 데이터 및 논리 제어를 구현하는데 널리 사용 된다. 작업하면서 리팩토링과 컨트롤러 함수의 필요성을 느꼈다. 따라서 이와 관련된 예제 코드를 찾아보던 중 **MVC 패턴**이라는 것을 알게되었다.
+```typescript
+// 1. Before
+router.get("/", async (_: Request, res: Response) => {
+  try {
+    const categories = await Category.findAll({
+      attributes: {
+        include: [
+          [
+            sequelize.literal(
+              '(SELECT COUNT(*) FROM "class" WHERE "class"."categoryId" = "Category"."id")::integer'
+            ),
+            "classCount",
+          ],
+        ],
+      },
+    });
+
+    res.json(categories);
+  } catch (error) {
+    console.error("Error creating user:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// 2. After
+router.post("/", createCategory);
+``` 
+
+나는 프론트엔드 개발자로써 일할 때 항상 **One has one thing**을 염두하여 코드를 작성하려고 노력한다. 이러한 **관심사 분리**는 싫어하는 사람도 있지만, 협업 할때 관리와 업무포인트를 분산하여 향상시킬 수 있을 뿐더러, 코드의 수명이 짧은 프론트엔드의 변동성이라는 위험을 줄여줄 수 있다는 장점이 있다. 하지만 그렇게 하기 위해서는 정교한 디자인이 필요하다고 느낀다.
+연습삼아 백엔드 코드를 작성 중이지만, 아직까지는 어떤 것에 관심을 두는지는 확실히 모르겠지만, 코드를 분산함으로써 가독성이 향상된 것 같긴하다.
+
+- 모델: 데이터와 비지니스 로직을 관리
+- 뷰: 레이아웃과 화면을 처리
+- 컨트롤러: 명령을 모델과 뷰 부분으로 라우팅
+
