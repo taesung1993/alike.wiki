@@ -264,6 +264,23 @@ Class.belongsTo(User, {
   constraints: false,
   onDelete: "CASCADE",
 });
+```
 
-``` 
+# 8. Redis
+**Key, Value** 형태의 구조를 가지고 있는 인메모리 데이터 구조 저장소라고 한다. 요 녀석을 사용하게 된 이유는 **이메일 인증** 때문이다. 인증 이메일을 보내게 되면, 핸들바에 생성한 6자리 난수를 보여줘야 한다. 그 후, 난수를 body 파라미터에 태워 인증을 받아야 하는데... 난수를 잠시동안 어딘가에 저장을 하긴 해야 하는데... 이 고민을 해결하기 위해 찾은 녀석이 바로 **Redis**였다.
+
+데이터베이스에 저장하기엔 너무 가벼운 로직이다. 쿠키에 담기에는 안전하지 않다. 그래서 휘발성 메모리를 가지고 있고, Key-Value 형태로 간단하게 데이터를 가볍게 저장할 수 있을 뿐더러 만료시간까지 설정할 수 있으니 더할나위 없었다. 어떤 원리인지는 아직 모르겠으나, 메모리에서 데이터를 처리하기 때문에 속도가 매우 빠르다고 한다. 그리고 무료 버전의 경우 30Mb가 최대 용량이라 캐시 서버로 많이 쓴다고 한다.
+
+```typescript
+export const redis = createClient({
+  url: `redis://${process.env.REDIS_USERNAME}:${process.env.REDIS_PASSWORD}@${process.env.REDIS_HOST}:${process.env.REDIS_PORT}`,
+});
+
+redis.on("error", (error) => console.log("Redis Client Error", error));
+
+await redis.setEx(email, LIMIT_TIME, verificationNumber); // (1)
+const value = await redis.get(email); // (2)
+```
+
+사용 방법도 매우 쉽다. **setEx**를 이용하여 만료시간을 지정하여 데이터를 저장할 수 있고, **get** 메서드를 이용하여 데이터를 꺼낼 수 있다. 굉장한 녀석이다 정말.
 
