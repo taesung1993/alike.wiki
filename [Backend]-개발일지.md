@@ -204,3 +204,46 @@ router.post("/", createCategory);
 - 뷰: 레이아웃과 화면을 처리
 - 컨트롤러: 명령을 모델과 뷰 부분으로 라우팅
 
+# 6. Express-validator
+API를 작성하다보니 **파라미터(body)**나 **쿼리(query)**의 유효성 검사의 필요성을 느꼈다. 유효성 검사는 프론트에서도 작업을 했었고, 백엔드 개발자분이 작업한 코드에서도 필드에 대한 유효성 검사 로직이 있었다. 
+
+- age 필드는 Numeric한가?
+- email 필드는 empty인가?
+- email 필드는 이메일 형식이 지켜졌는가? 
+
+위 프로세스를 추가함으로써, 데이터베이스에 잘못된 데이터가 적재되는 것을 1차적으로 막을 수 있다. 따라서 유효성 검사가 필요하다. 그래서 express-validator라는 라이브러리를 설치했다. 이 라이브러리를 이용하면, 유효성 검사 로직을 미들웨어단에서 추가할 수 있다.
+
+```typescript
+const VALIDATORS = {
+  CREATE_CATEGORY: [
+    body("name")
+      .trim()
+      .notEmpty()
+      .withMessage("'name'(body) is empty or missing"),
+  ]
+}
+
+router.post(ROUTES.CREATE_CLASS, VALIDATORS.CREATE_CLASS, createClass);
+```
+
+**req.body** 안에 name 필드가 공백인지를 검사하여, 이에 맞지 않는 경우 withMessage안에 있는 파라미터로 에러 메세지를 출력할 수 있다. 내가 만든 CustomError 클래스를 이용하여 다음과 같이 예외처리를 하였다.
+
+```typescript
+try {
+    const result = validationResult(req);
+
+    if (!result.isEmpty()) {
+      throw new CustomError({
+        status: RESPONSE_CODE.BAD_REQUEST,
+        message: result.array()[0].msg,
+      });
+    }
+} catch (error) {
+    if (error instanceof CustomError) {
+      return res
+        .status(error.status)
+        .json({ error: error.message });
+    }
+}
+```
+
