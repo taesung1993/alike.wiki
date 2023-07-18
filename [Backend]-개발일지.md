@@ -247,3 +247,23 @@ try {
 }
 ```
 
+# 7. OnDelete: CASCADE
+헤더의 인가(Authorization)값에 토큰을 넣어서 클래스를 생성을 요청하게 되면, creator에 jwt 토큰 인증을 거친 유저 정보가 저장된다. 유저와 클래스는 1:M 관계가 형성되었기 때문에, 유저는 자신이 생성한 클래스 정보를 불러올 수 있다. 그런데, 만약 유저가 탈퇴 했을 경우, 과거에 생성했던 클래스의 creator는 null값이 된 채로 남아있는 골치아픈 상태가 생겨버렸다. 
+
+그래서 상황을 해결하고자, Sequelize 문서를 지하철 이동 중에 읽어 보았다. 그리고 onDelete라는 메서드를 발견하였다. 위 메서드에 **CASCADE**값을 대입하면, 유저가 탈퇴하게 되면, 자연스레 과거 유저가 생성했던 클래스 역시 같이 삭제된다라는 것을 알게되어 다음과 같이 적용하였다.
+ 
+```typescript
+User.hasMany(Class, {
+  foreignKey: "creator",
+  as: "createdClasses",
+  constraints: false,
+  onDelete: "CASCADE",
+});
+Class.belongsTo(User, {
+  foreignKey: "creator",
+  constraints: false,
+  onDelete: "CASCADE",
+});
+
+``` 
+
